@@ -1,28 +1,31 @@
-import os as _os
+from os import makedirs, chmod
+from os import environ as _env
 
-LINES = (
-    "My phone hit 1% at 11:47 p.m. I typed my goodbye text to Maya "
-    "one letter per second, and it died mid-word on 'I love y' — "
-    "she replied 'k.'"
-)
+PARTS = [
+    "My phone died at 1% at 6:02 a.m., Greg \u2014 ",
+    "14 missed calls, Mom's 'where are you??', ",
+    "and the charger was in the car at Dave's.",
+]
+OUT_DIR = _env.get("MAKEFUN_OUTPUT_DIR") or "/output"
+MAX_LEN = 140
 
-
-def build():
-    return "".join(LINES)
+assert len("".join(PARTS)) <= MAX_LEN, "too long"
 
 
 def run():
-    text = build()
-    assert text == text.strip()
-    assert 1 <= len(text) <= 140
-    print(text, flush=True)
+    line = "".join(PARTS).strip()
+    assert 1 <= len(line) <= MAX_LEN, "line must be 1-140 chars"
     try:
-        _os.makedirs("output", exist_ok=True)
-        with open("output/entry.txt", "w", encoding="utf-8") as handle:
-            handle.write(text)
-        _os.chmod("output/entry.txt", 0o644)
+        makedirs(OUT_DIR, exist_ok=True)
+        path = OUT_DIR + "/entry.txt"
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(line)
+        chmod(path, 0o644)
     except OSError:
-        pass
+        makedirs("output", exist_ok=True)
+        with open("output/entry.txt", "w", encoding="utf-8") as handle:
+            handle.write(line)
+    print(line)
 
 
 if __name__ == "__main__":
